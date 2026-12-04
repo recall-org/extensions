@@ -1,0 +1,135 @@
+name: Release Probe
+
+on:
+  push:
+    tags: ['recall-probe-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Probe release tag
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-probe-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      sha: ${{ steps.verify.outputs.sha }}
+      tag: ${{ steps.verify.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Validate tag against recall-probe/Cargo.toml and manifest
+        id: verify
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: python3 scripts/catalog_sync.py verify-probe --tag "$RELEASE_TAG"
+
+  build:
+    needs: verify
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: x86_64-apple-darwin
+            os: macos-15
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Build validated commit
+        shell: bash
+        env:
+          VALIDATED_SHA: ${{ needs.verify.outputs.sha }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$VALIDATED_SHA"
+          cargo build --locked -p recall-probe --release --target "$TARGET"
+      - name: Package binary
+        shell: python
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          import os
+          from pathlib import Path
+          import tarfile
+          import zipfile
+          target = os.environ['TARGET']
+          version = os.environ['VERSION']
+          output = Path('dist')
+          output.mkdir()
+          stem = f'recall-probe-v{version}-{target}'
+          if target.endswith('windows-msvc'):
+              binary = Path('target') / target / 'release' / 'recall-probe.exe'
+              with zipfile.ZipFile(output / f'{stem}.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+                  archive.write(binary, binary.name)
+          else:
+              binary = Path('target') / target / 'release' / 'recall-probe'
+              with tarfile.open(output / f'{stem}.tar.gz', 'w:gz') as archive:
+                  archive.add(binary, arcname=binary.name)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-${{ matrix.target }}
+          path: dist/*
+
+  release:
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: probe-*
+          merge-multiple: true
+          path: dist
+      - name: Publish release assets
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          sha256sum ./*.tar.gz ./*.zip > checksums.txt
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            prerelease=()
+            if [[ "$VERSION" == *-* ]]; then prerelease=(--prerelease); fi
+            gh release create "$RELEASE_TAG" --verify-tag --latest=false "${prerelease[@]}" --generate-notes
+          fi
+          gh release upload "$RELEASE_TAG" ./*

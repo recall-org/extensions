@@ -4,5 +4,5 @@ version = "0.1.1"
 edition = "2024"
 license = "MIT"
 description = "Official Recall extension host probe"
-repository = "https://github.com/samzong/Recall"
+repository = "https://github.com/recall-org/extensions"
 publish = false

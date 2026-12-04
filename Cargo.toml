@@ -1,0 +1,3 @@
+[workspace]
+members = ["recall-probe"]
+resolver = "2"
