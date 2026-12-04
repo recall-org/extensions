@@ -86,6 +86,7 @@ class CatalogTests(unittest.TestCase):
                          ["transport_version"], 0xFFFFFFFF)
 
     def test_catalog_preserves_description_and_is_idempotent(self):
+        self.catalog["extensions"]["probe"]["versions"] = {}
         description = self.catalog["extensions"]["probe"]["description"]
         candidate = entry()
         self.assertTrue(sync.update_catalog(self.catalog, REGISTRY, "probe", "recall-probe-v0.1.2", candidate))
@@ -95,6 +96,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.catalog["extensions"]["probe"]["description"], description)
 
     def test_conflicting_existing_digest_fails_cli_without_writes(self):
+        self.catalog["extensions"]["probe"]["versions"] = {}
         candidate = entry()
         sync.update_catalog(self.catalog, REGISTRY, "probe", "recall-probe-v0.1.2", candidate)
         candidate = copy.deepcopy(candidate)
@@ -114,6 +116,7 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual((root / "catalog.json").read_bytes(), catalog_bytes)
 
     def test_conflicting_metadata_and_invalid_entries_fail(self):
+        self.catalog["extensions"]["probe"]["versions"] = {}
         candidate = entry()
         sync.update_catalog(self.catalog, REGISTRY, "probe", "recall-probe-v0.1.2", candidate)
         for field, value in (("protocol", 3), ("min_recall", "1.0.0"), ("transport_version", 1)):
