@@ -133,12 +133,15 @@ class CatalogTests(unittest.TestCase):
 
     def test_downloaded_bytes_determine_all_digests(self):
         manifest = {"name": "probe", "version": "0.1.2", "protocol": 2, "min_recall": "0.4.0"}
-        with patch.object(sync, "download", return_value=b"archive bytes") as download, \
+        urls = [sync.asset_url(REGISTRY["probe"], "probe", "recall-probe-v0.1.2", "0.1.2", target)
+                for target in sync.TARGETS]
+        with patch.object(sync, "download", side_effect=lambda url: url.encode()) as download, \
              patch.object(sync, "archive_manifest", return_value=manifest):
             candidate = sync.prepare_entry(REGISTRY, "probe", "recall-probe-v0.1.2")
-        self.assertEqual(download.call_count, 4)
-        for asset in candidate["targets"].values():
-            self.assertEqual(asset["sha256"], hashlib.sha256(b"archive bytes").hexdigest())
+        self.assertEqual([call.args[0] for call in download.call_args_list], urls)
+        for target, url in zip(sync.TARGETS, urls):
+            self.assertEqual(candidate["targets"][target]["url"], url)
+            self.assertEqual(candidate["targets"][target]["sha256"], hashlib.sha256(url.encode()).hexdigest())
 
     def test_unsafe_archive_members_are_rejected(self):
         for name, kind in (("../recall-probe", tarfile.REGTYPE), ("/recall-probe", tarfile.REGTYPE),
