@@ -126,10 +126,19 @@ jobs:
           RELEASE_TAG: ${{ needs.verify.outputs.tag }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
+          set -euo pipefail
           sha256sum ./*.tar.gz ./*.zip > checksums.txt
-          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            prerelease=()
-            if [[ "$VERSION" == *-* ]]; then prerelease=(--prerelease); fi
-            gh release create "$RELEASE_TAG" --verify-tag --latest=false "${prerelease[@]}" --generate-notes
+          flags=()
+          if [[ "$VERSION" == *-* ]]; then
+            flags=(--prerelease --latest=false)
           fi
-          gh release upload "$RELEASE_TAG" ./*
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            if [[ "$(gh release view "$RELEASE_TAG" --json isDraft -q .isDraft)" != "true" ]]; then
+              echo "The release is already published. Its assets cannot be replaced." >&2
+              exit 1
+            fi
+            gh release upload "$RELEASE_TAG" ./* --clobber
+          else
+            gh release create "$RELEASE_TAG" ./* --verify-tag --draft --generate-notes ${flags[@]+"${flags[@]}"}
+          fi
+          gh release edit "$RELEASE_TAG" --draft=false ${flags[@]+"${flags[@]}"}

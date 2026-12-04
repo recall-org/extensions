@@ -54,6 +54,6 @@ Use `recall-probe-v<version>` tags with SemVer versions.
 Prereleases use `-alpha.N`, `-beta.N`, or `-rc.N`, where `N` starts at 1.
 The release workflow validates tag syntax, commit identity, package version, and manifest before its build jobs start.
 It builds Linux, Intel macOS, Apple Silicon macOS, and Windows archives from the validated commit.
-GitHub generates release notes. Probe releases never update `Latest`.
+GitHub generates release notes. Stable probe releases update `Latest`, and prereleases stay outside `Latest`.
 Never replace a published asset or move a published tag. Use a new version for changed contents.
 Publishing a probe release does not update the catalog. Dispatch `catalog-sync.yml` after a stable release passes acceptance.
