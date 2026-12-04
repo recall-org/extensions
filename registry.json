@@ -1,0 +1,9 @@
+{
+  "calibrate": "recall-org/recall-calibrate",
+  "opendal": "recall-org/recall-opendal",
+  "powercontext": "recall-org/recall-powercontext",
+  "probe": "recall-org/extensions",
+  "publish": "recall-org/recall-publish",
+  "r2": "recall-org/recall-r2",
+  "reflect": "recall-org/recall-reflect"
+}
