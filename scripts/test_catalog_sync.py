@@ -46,6 +46,7 @@ class CatalogTests(unittest.TestCase):
         expected = {name: f"recall-org/recall-{name}" for name in
                     ("calibrate", "opendal", "powercontext", "publish", "r2", "reflect")}
         expected["probe"] = "recall-org/extensions"
+        expected["recap"] = "recall-org/recap"
         self.assertEqual(REGISTRY, expected)
         self.assertEqual(self.catalog["schema"], 1)
         self.assertEqual(set(self.catalog["extensions"]), set(expected))
@@ -56,6 +57,8 @@ class CatalogTests(unittest.TestCase):
                 if all(asset["url"].startswith("https://github.com/samzong/Recall/releases/download/")
                        for asset in value["targets"].values())
             }
+        historical["extensions"] = {name: record for name, record in historical["extensions"].items()
+                                    if record["versions"]}
         self.assertEqual(sum(len(record["versions"]) for record in historical["extensions"].values()), 19)
         self.assertEqual(hashlib.sha256(json.dumps(historical, sort_keys=True).encode()).hexdigest(),
                          "09c2fa65523a1602455956657188f5e7470da0768a4190b2a20d4ca22e7145dc")

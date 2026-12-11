@@ -1,8 +1,8 @@
 # Recall Extensions
 
 This repository owns the official Recall catalog and `recall-probe`.
-The six business extensions have separate repositories under `recall-org`.
-`registry.json` lists the seven approved sources for catalog updates.
+Business extensions have separate repositories under `recall-org`.
+`registry.json` lists the approved sources for catalog updates.
 
 ## Boundaries
 

@@ -407,6 +407,10 @@
         }
       }
     },
+    "recap": {
+      "description": "Generate a local AI coding year-in-review report and share cards",
+      "versions": {}
+    },
     "reflect": {
       "description": "Analyze Recall session timelines for workflow friction and calibration signals",
       "versions": {
