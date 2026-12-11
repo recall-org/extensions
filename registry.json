@@ -5,5 +5,6 @@
   "probe": "recall-org/extensions",
   "publish": "recall-org/recall-publish",
   "r2": "recall-org/recall-r2",
+  "recap": "recall-org/recap",
   "reflect": "recall-org/recall-reflect"
 }

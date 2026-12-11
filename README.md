@@ -2,7 +2,7 @@
 
 This repository hosts the official extension catalog for [Recall](https://github.com/samzong/Recall) and the `recall-probe` binary.
 The catalog preserves published download URLs and SHA-256 digests from the original Recall repository.
-The six business extensions live in separate repositories under `recall-org`.
+Business extensions live in separate repositories under `recall-org`.
 
 ## Install an extension
 
@@ -27,6 +27,7 @@ See the [Recall extension guide](https://github.com/samzong/Recall/blob/main/doc
 | probe | [recall-org/extensions](https://github.com/recall-org/extensions) |
 | publish | [recall-org/recall-publish](https://github.com/recall-org/recall-publish) |
 | r2 | [recall-org/recall-r2](https://github.com/recall-org/recall-r2) |
+| recap | [recall-org/recap](https://github.com/recall-org/recap) |
 | reflect | [recall-org/recall-reflect](https://github.com/recall-org/recall-reflect) |
 
 ## Catalog publication
@@ -38,6 +39,7 @@ The Pages deployment also provides `https://recall-org.github.io/extensions/exte
 For `probe`, use `recall-probe-v<version>`.
 For another extension, use `v<version>` or `recall-<extension>-v<version>`.
 Catalog updates accept stable SemVer versions and require all four platform archives.
+Recap is registered with no released versions. Installation becomes available after its first stable extension release passes catalog sync.
 The workflow calculates SHA-256 digests from the downloaded bytes and runs the Linux manifest.
 It preserves the description and refuses changes to any existing version entry.
 An identical version entry succeeds without a new commit.
