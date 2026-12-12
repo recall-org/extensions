@@ -409,7 +409,30 @@
     },
     "recap": {
       "description": "Generate a local AI coding year-in-review report and share cards",
-      "versions": {}
+      "versions": {
+        "0.2.0": {
+          "min_recall": "1.0.0",
+          "protocol": 2,
+          "targets": {
+            "aarch64-apple-darwin": {
+              "sha256": "f3ae1c33c48617c3aa4a28baacc3f9cfec6667b2e9bb0a9fb219ec873775a85e",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.2.0/recall-recap-v0.2.0-aarch64-apple-darwin.tar.gz"
+            },
+            "x86_64-apple-darwin": {
+              "sha256": "cb4ab19bf6d754cc414f27f9977a08eeb0abbce491458b60f4a501131a887889",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.2.0/recall-recap-v0.2.0-x86_64-apple-darwin.tar.gz"
+            },
+            "x86_64-pc-windows-msvc": {
+              "sha256": "df47d6a392705ac46895f2dad74108e181caad036360e9d9ceeead6cedc1b677",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.2.0/recall-recap-v0.2.0-x86_64-pc-windows-msvc.zip"
+            },
+            "x86_64-unknown-linux-gnu": {
+              "sha256": "95c1b9e8b801b183554e81f1548dc48de0ba69726d237f00c4b2b0bd69dc401e",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.2.0/recall-recap-v0.2.0-x86_64-unknown-linux-gnu.tar.gz"
+            }
+          }
+        }
+      }
     },
     "reflect": {
       "description": "Analyze Recall session timelines for workflow friction and calibration signals",
