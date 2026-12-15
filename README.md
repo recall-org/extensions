@@ -40,7 +40,7 @@ The Pages deployment also provides `https://recall-org.github.io/extensions/exte
 For `probe`, use `recall-probe-v<version>`.
 For another extension, use `v<version>` or `recall-<extension>-v<version>`.
 Catalog updates accept stable SemVer versions and require all four core platform archives, with optional support for `aarch64-unknown-linux-gnu`.
-`delete` and `recap` are registered with no released versions yet. Installation becomes available after their first stable extension release passes catalog sync.
+`delete` is registered with no released versions yet. Installation becomes available after its first stable extension release passes catalog sync.
 The workflow calculates SHA-256 digests from the downloaded bytes and runs the Linux manifest.
 It preserves the description and refuses changes to any existing version entry.
 An identical version entry succeeds without a new commit.

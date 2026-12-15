@@ -179,6 +179,7 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 sync.prepare_entry(REGISTRY, "delete", "v0.1.0")
         self.assertEqual(ctx.exception.code, 500)
+        ctx.exception.close()
 
     def test_unsafe_archive_members_are_rejected(self):
         for name, kind in (("../recall-probe", tarfile.REGTYPE), ("/recall-probe", tarfile.REGTYPE),

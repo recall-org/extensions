@@ -122,6 +122,7 @@ def prepare_entry(registry, extension, tag):
             data = download(url)
         except urllib.error.HTTPError as error:
             if error.code == 404:
+                error.close()
                 continue
             raise
         targets[target] = {"url": url, "sha256": hashlib.sha256(data).hexdigest()}
