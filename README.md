@@ -22,6 +22,7 @@ See the [Recall extension guide](https://github.com/samzong/Recall/blob/main/doc
 | Extension | Repository |
 | --- | --- |
 | calibrate | [recall-org/recall-calibrate](https://github.com/recall-org/recall-calibrate) |
+| delete | [recall-org/recall-delete](https://github.com/recall-org/recall-delete) |
 | opendal | [recall-org/recall-opendal](https://github.com/recall-org/recall-opendal) |
 | powercontext | [recall-org/recall-powercontext](https://github.com/recall-org/recall-powercontext) |
 | probe | [recall-org/extensions](https://github.com/recall-org/extensions) |
@@ -38,8 +39,8 @@ The Pages deployment also provides `https://recall-org.github.io/extensions/exte
 
 For `probe`, use `recall-probe-v<version>`.
 For another extension, use `v<version>` or `recall-<extension>-v<version>`.
-Catalog updates accept stable SemVer versions and require all four platform archives.
-Recap is registered with no released versions. Installation becomes available after its first stable extension release passes catalog sync.
+Catalog updates accept stable SemVer versions and require all four core platform archives, with optional support for `aarch64-unknown-linux-gnu`.
+`delete` and `recap` are registered with no released versions yet. Installation becomes available after their first stable extension release passes catalog sync.
 The workflow calculates SHA-256 digests from the downloaded bytes and runs the Linux manifest.
 It preserves the description and refuses changes to any existing version entry.
 An identical version entry succeeds without a new commit.

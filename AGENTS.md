@@ -16,7 +16,7 @@ Business extensions have separate repositories under `recall-org`.
 ## Catalog updates
 
 Dispatch `catalog-sync.yml` on `main` with an official extension name and a stable release tag.
-The workflow resolves the repository from `registry.json` and downloads four release archives.
+The workflow resolves the repository from `registry.json` and downloads the four required release archives plus the optional `aarch64-unknown-linux-gnu` archive when present.
 The inspection job runs the Linux manifest with read-only repository permissions and no persisted Git credentials.
 The publication job accepts only validated catalog metadata and pushes the catalog to `main`.
 It then dispatches `pages.yml` because pushes with `GITHUB_TOKEN` do not start another push workflow.

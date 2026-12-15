@@ -49,6 +49,10 @@
         }
       }
     },
+    "delete": {
+      "description": "Delete local coding sessions safely and manage the Recall trash",
+      "versions": {}
+    },
     "opendal": {
       "description": "Recall remote storage provider powered by Apache OpenDAL",
       "versions": {
