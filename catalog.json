@@ -51,7 +51,34 @@
     },
     "delete": {
       "description": "Delete local coding sessions safely and manage the Recall trash",
-      "versions": {}
+      "versions": {
+        "0.1.0": {
+          "min_recall": "1.1.0-rc.3",
+          "protocol": 2,
+          "targets": {
+            "aarch64-apple-darwin": {
+              "sha256": "042865dd6ca64561d67a4fb629e24358beda46608b922602f891f347b24ba825",
+              "url": "https://github.com/recall-org/recall-delete/releases/download/v0.1.0/recall-delete-v0.1.0-aarch64-apple-darwin.tar.gz"
+            },
+            "aarch64-unknown-linux-gnu": {
+              "sha256": "340c57a5cc168ea5deb1e0f1d990501e37880e718948b7bc88d910c8ff65b976",
+              "url": "https://github.com/recall-org/recall-delete/releases/download/v0.1.0/recall-delete-v0.1.0-aarch64-unknown-linux-gnu.tar.gz"
+            },
+            "x86_64-apple-darwin": {
+              "sha256": "f1582359f2fd0312a602d8105e489e5d28e2196da8437716ea1e5b9bc2c8e0c2",
+              "url": "https://github.com/recall-org/recall-delete/releases/download/v0.1.0/recall-delete-v0.1.0-x86_64-apple-darwin.tar.gz"
+            },
+            "x86_64-pc-windows-msvc": {
+              "sha256": "d0321b893adccc16ec3d2893943a1571dd26071c5d0a209e17a92df21ee2d448",
+              "url": "https://github.com/recall-org/recall-delete/releases/download/v0.1.0/recall-delete-v0.1.0-x86_64-pc-windows-msvc.zip"
+            },
+            "x86_64-unknown-linux-gnu": {
+              "sha256": "49548f67de6860a1d271f125c0b3a19ecff60e4f2791289e8fb8d77f18ed19aa",
+              "url": "https://github.com/recall-org/recall-delete/releases/download/v0.1.0/recall-delete-v0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+            }
+          }
+        }
+      }
     },
     "opendal": {
       "description": "Recall remote storage provider powered by Apache OpenDAL",
