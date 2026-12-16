@@ -10,16 +10,22 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import urllib.error
 import urllib.request
 
 
 SEMVER = r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(alpha|beta|rc)\.[1-9][0-9]*)?"
-TARGETS = (
+REQUIRED_TARGETS = (
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
     "x86_64-unknown-linux-gnu",
     "x86_64-pc-windows-msvc",
 )
+OPTIONAL_TARGETS = (
+    "aarch64-unknown-linux-gnu",
+)
+ALL_TARGETS = REQUIRED_TARGETS + OPTIONAL_TARGETS
+TARGETS = REQUIRED_TARGETS
 
 
 def release_identity(registry, extension, tag, stable=True):
@@ -104,12 +110,22 @@ def prepare_entry(registry, extension, tag):
     repo, version = release_identity(registry, extension, tag)
     targets = {}
     manifest = None
-    for target in TARGETS:
+    for target in REQUIRED_TARGETS:
         url = asset_url(repo, extension, tag, version, target)
         data = download(url)
         targets[target] = {"url": url, "sha256": hashlib.sha256(data).hexdigest()}
         if target == "x86_64-unknown-linux-gnu":
             manifest = archive_manifest(data, extension)
+    for target in OPTIONAL_TARGETS:
+        url = asset_url(repo, extension, tag, version, target)
+        try:
+            data = download(url)
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                error.close()
+                continue
+            raise
+        targets[target] = {"url": url, "sha256": hashlib.sha256(data).hexdigest()}
     return {**manifest_metadata(manifest, extension, version), "targets": targets}
 
 
@@ -121,8 +137,11 @@ def validate_entry(entry, registry, extension, tag):
     if set(entry) != set(metadata) | {"targets"}:
         raise ValueError("unexpected version entry fields")
     targets = entry["targets"]
-    if not isinstance(targets, dict) or set(targets) != set(TARGETS):
-        raise ValueError("version entry must contain all four targets")
+    if not isinstance(targets, dict):
+        raise ValueError("version entry targets must be an object")
+    target_keys = set(targets)
+    if not set(REQUIRED_TARGETS).issubset(target_keys) or not target_keys.issubset(set(ALL_TARGETS)):
+        raise ValueError("version entry must contain all required targets and only supported optional targets")
     for target, asset in targets.items():
         if not isinstance(asset, dict) or set(asset) != {"url", "sha256"}:
             raise ValueError(f"invalid asset for {target}")

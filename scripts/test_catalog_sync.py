@@ -9,6 +9,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 import catalog_sync as sync
@@ -18,14 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = json.loads((ROOT / "registry.json").read_text())
 
 
-def entry(extension="probe", tag="recall-probe-v0.1.2"):
+def entry(extension="probe", tag="recall-probe-v0.1.2", targets=sync.REQUIRED_TARGETS):
     repo, version = sync.release_identity(REGISTRY, extension, tag)
     return {
         "protocol": 2,
         "min_recall": "1.0.0-rc.1",
         "targets": {
             target: {"url": sync.asset_url(repo, extension, tag, version, target), "sha256": "a" * 64}
-            for target in sync.TARGETS
+            for target in targets
         },
     }
 
@@ -44,7 +45,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_registry_and_historical_catalog(self):
         expected = {name: f"recall-org/recall-{name}" for name in
-                    ("calibrate", "opendal", "powercontext", "publish", "r2", "reflect")}
+                    ("calibrate", "delete", "opendal", "powercontext", "publish", "r2", "reflect")}
         expected["probe"] = "recall-org/extensions"
         expected["recap"] = "recall-org/recap"
         self.assertEqual(REGISTRY, expected)
@@ -125,9 +126,10 @@ class CatalogTests(unittest.TestCase):
         for field, value in (("protocol", 3), ("min_recall", "1.0.0"), ("transport_version", 1)):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 sync.update_catalog(self.catalog, REGISTRY, "probe", "recall-probe-v0.1.2", {**candidate, field: value})
-        for mutate in (lambda value: value["targets"].pop(sync.TARGETS[0]),
-                       lambda value: value["targets"][sync.TARGETS[0]].update(url="https://example.com/bad"),
-                       lambda value: value["targets"][sync.TARGETS[0]].update(sha256="bad")):
+        for mutate in (lambda value: value["targets"].pop(sync.REQUIRED_TARGETS[0]),
+                       lambda value: value["targets"].update({"riscv64-unknown-linux-gnu": {"url": "https://example.com/x", "sha256": "a" * 64}}),
+                       lambda value: value["targets"][sync.REQUIRED_TARGETS[0]].update(url="https://example.com/bad"),
+                       lambda value: value["targets"][sync.REQUIRED_TARGETS[0]].update(sha256="bad")):
             invalid = copy.deepcopy(candidate)
             mutate(invalid)
             with self.assertRaises(ValueError):
@@ -140,14 +142,44 @@ class CatalogTests(unittest.TestCase):
     def test_downloaded_bytes_determine_all_digests(self):
         manifest = {"name": "probe", "version": "0.1.2", "protocol": 2, "min_recall": "0.4.0"}
         urls = [sync.asset_url(REGISTRY["probe"], "probe", "recall-probe-v0.1.2", "0.1.2", target)
-                for target in sync.TARGETS]
+                for target in sync.ALL_TARGETS]
         with patch.object(sync, "download", side_effect=lambda url: url.encode()) as download, \
              patch.object(sync, "archive_manifest", return_value=manifest):
             candidate = sync.prepare_entry(REGISTRY, "probe", "recall-probe-v0.1.2")
         self.assertEqual([call.args[0] for call in download.call_args_list], urls)
-        for target, url in zip(sync.TARGETS, urls):
+        for target, url in zip(sync.ALL_TARGETS, urls):
             self.assertEqual(candidate["targets"][target]["url"], url)
             self.assertEqual(candidate["targets"][target]["sha256"], hashlib.sha256(url.encode()).hexdigest())
+        self.assertEqual(sync.validate_entry(candidate, REGISTRY, "probe", "recall-probe-v0.1.2"), "0.1.2")
+
+    def test_optional_linux_arm64_target_tolerates_404_and_fails_closed_on_other_errors(self):
+        manifest = {"name": "delete", "version": "0.1.0", "protocol": 2, "min_recall": "1.1.0-rc.2"}
+        optional_url = sync.asset_url(
+            REGISTRY["delete"], "delete", "v0.1.0", "0.1.0", "aarch64-unknown-linux-gnu"
+        )
+
+        def download_404(url):
+            if url == optional_url:
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b""))
+            return url.encode()
+
+        with patch.object(sync, "download", side_effect=download_404), \
+             patch.object(sync, "archive_manifest", return_value=manifest):
+            four_target = sync.prepare_entry(REGISTRY, "delete", "v0.1.0")
+        self.assertEqual(set(four_target["targets"]), set(sync.REQUIRED_TARGETS))
+        self.assertEqual(sync.validate_entry(four_target, REGISTRY, "delete", "v0.1.0"), "0.1.0")
+
+        def download_500(url):
+            if url == optional_url:
+                raise urllib.error.HTTPError(url, 500, "Server Error", {}, io.BytesIO(b""))
+            return url.encode()
+
+        with patch.object(sync, "download", side_effect=download_500), \
+             patch.object(sync, "archive_manifest", return_value=manifest):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                sync.prepare_entry(REGISTRY, "delete", "v0.1.0")
+        self.assertEqual(ctx.exception.code, 500)
+        ctx.exception.close()
 
     def test_unsafe_archive_members_are_rejected(self):
         for name, kind in (("../recall-probe", tarfile.REGTYPE), ("/recall-probe", tarfile.REGTYPE),
