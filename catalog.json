@@ -462,6 +462,28 @@
               "url": "https://github.com/recall-org/recap/releases/download/v0.2.0/recall-recap-v0.2.0-x86_64-unknown-linux-gnu.tar.gz"
             }
           }
+        },
+        "0.3.0": {
+          "min_recall": "1.2.0",
+          "protocol": 2,
+          "targets": {
+            "aarch64-apple-darwin": {
+              "sha256": "b24d7d28ec716ea0a4422fc0e5026527d496a8b6815eabf38cde770a104bc153",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.3.0/recall-recap-v0.3.0-aarch64-apple-darwin.tar.gz"
+            },
+            "x86_64-apple-darwin": {
+              "sha256": "201d9ecd6c8c4bbc87c2eb1eac106bd667eca92d2d7c094a1cc734f295e5c52e",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.3.0/recall-recap-v0.3.0-x86_64-apple-darwin.tar.gz"
+            },
+            "x86_64-pc-windows-msvc": {
+              "sha256": "cc8a68c836662a4cd9a3f4cbf5b5f26b73023105b1d358b5023844d8fc0f61cf",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.3.0/recall-recap-v0.3.0-x86_64-pc-windows-msvc.zip"
+            },
+            "x86_64-unknown-linux-gnu": {
+              "sha256": "b6fb22d7db6d1a30bc07b2f317f07cd0d0f2257fdfd6d39be0a0a3c51ba84e6f",
+              "url": "https://github.com/recall-org/recap/releases/download/v0.3.0/recall-recap-v0.3.0-x86_64-unknown-linux-gnu.tar.gz"
+            }
+          }
         }
       }
     },
