@@ -82,7 +82,30 @@
     },
     "nowledge": {
       "description": "Backfill Recall sessions into local Nowledge Mem threads.",
-      "versions": {}
+      "versions": {
+        "0.1.0": {
+          "min_recall": "1.1.0-rc.1",
+          "protocol": 2,
+          "targets": {
+            "aarch64-apple-darwin": {
+              "sha256": "a080a7a6a3a9939be043c60262626a9426de4989b6e7407b61b3f557b61d88f0",
+              "url": "https://github.com/recall-org/recall-nowledge/releases/download/v0.1.0/recall-nowledge-v0.1.0-aarch64-apple-darwin.tar.gz"
+            },
+            "x86_64-apple-darwin": {
+              "sha256": "9df632ce8c259757763c818632788cbc2893b883f7dbb756c14b33d57e7d43ef",
+              "url": "https://github.com/recall-org/recall-nowledge/releases/download/v0.1.0/recall-nowledge-v0.1.0-x86_64-apple-darwin.tar.gz"
+            },
+            "x86_64-pc-windows-msvc": {
+              "sha256": "4863b128503ea3d24a0983bcb4b9567f722296f26e28cb4a61055793e1e079c6",
+              "url": "https://github.com/recall-org/recall-nowledge/releases/download/v0.1.0/recall-nowledge-v0.1.0-x86_64-pc-windows-msvc.zip"
+            },
+            "x86_64-unknown-linux-gnu": {
+              "sha256": "1df39c25035b56373bba213b0525b9c72a935d0c26e49934a860a0bbdff2b8eb",
+              "url": "https://github.com/recall-org/recall-nowledge/releases/download/v0.1.0/recall-nowledge-v0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+            }
+          }
+        }
+      }
     },
     "opendal": {
       "description": "Recall remote storage provider powered by Apache OpenDAL",
