@@ -23,6 +23,7 @@ See the [Recall extension guide](https://github.com/samzong/Recall/blob/main/doc
 | --- | --- |
 | calibrate | [recall-org/recall-calibrate](https://github.com/recall-org/recall-calibrate) |
 | delete | [recall-org/recall-delete](https://github.com/recall-org/recall-delete) |
+| nowledge | [recall-org/recall-nowledge](https://github.com/recall-org/recall-nowledge) |
 | opendal | [recall-org/recall-opendal](https://github.com/recall-org/recall-opendal) |
 | powercontext | [recall-org/recall-powercontext](https://github.com/recall-org/recall-powercontext) |
 | probe | [recall-org/extensions](https://github.com/recall-org/extensions) |

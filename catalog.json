@@ -80,6 +80,10 @@
         }
       }
     },
+    "nowledge": {
+      "description": "Backfill Recall sessions into local Nowledge Mem threads.",
+      "versions": {}
+    },
     "opendal": {
       "description": "Recall remote storage provider powered by Apache OpenDAL",
       "versions": {

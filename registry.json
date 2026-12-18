@@ -1,6 +1,7 @@
 {
   "calibrate": "recall-org/recall-calibrate",
   "delete": "recall-org/recall-delete",
+  "nowledge": "recall-org/recall-nowledge",
   "opendal": "recall-org/recall-opendal",
   "powercontext": "recall-org/recall-powercontext",
   "probe": "recall-org/extensions",
