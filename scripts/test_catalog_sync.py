@@ -45,7 +45,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_registry_and_historical_catalog(self):
         expected = {name: f"recall-org/recall-{name}" for name in
-                    ("calibrate", "delete", "opendal", "powercontext", "publish", "r2", "reflect")}
+                    ("calibrate", "delete", "nowledge", "opendal", "powercontext", "publish", "r2", "reflect")}
         expected["probe"] = "recall-org/extensions"
         expected["recap"] = "recall-org/recap"
         self.assertEqual(REGISTRY, expected)
