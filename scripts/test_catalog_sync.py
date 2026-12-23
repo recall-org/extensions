@@ -48,6 +48,7 @@ class CatalogTests(unittest.TestCase):
                     ("calibrate", "delete", "nowledge", "opendal", "powercontext", "publish", "r2", "reflect")}
         expected["probe"] = "recall-org/extensions"
         expected["recap"] = "recall-org/recap"
+        expected["team"] = "recall-org/team"
         self.assertEqual(REGISTRY, expected)
         self.assertEqual(self.catalog["schema"], 1)
         self.assertEqual(set(self.catalog["extensions"]), set(expected))

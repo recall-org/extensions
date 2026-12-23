@@ -31,6 +31,7 @@ See the [Recall extension guide](https://github.com/recall-org/Recall/blob/main/
 | r2 | [recall-org/recall-r2](https://github.com/recall-org/recall-r2) |
 | recap | [recall-org/recap](https://github.com/recall-org/recap) |
 | reflect | [recall-org/recall-reflect](https://github.com/recall-org/recall-reflect) |
+| team | [recall-org/team](https://github.com/recall-org/team) |
 
 ## Catalog publication
 
