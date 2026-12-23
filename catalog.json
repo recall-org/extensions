@@ -587,7 +587,34 @@
     },
     "team": {
       "description": "Share project AI coding sessions and search team history with Recall Team",
-      "versions": {}
+      "versions": {
+        "0.1.0": {
+          "min_recall": "1.2.0",
+          "protocol": 2,
+          "targets": {
+            "aarch64-apple-darwin": {
+              "sha256": "3771af042eb7b1861cf3eb1c17e14ac141868a4ce8a470688671e70a821b3436",
+              "url": "https://github.com/recall-org/team/releases/download/v0.1.0/recall-team-v0.1.0-aarch64-apple-darwin.tar.gz"
+            },
+            "aarch64-unknown-linux-gnu": {
+              "sha256": "54f51ce06f275f0c9fa6d419c034517e1fde13e588033c5d12dcfaa71aa37fac",
+              "url": "https://github.com/recall-org/team/releases/download/v0.1.0/recall-team-v0.1.0-aarch64-unknown-linux-gnu.tar.gz"
+            },
+            "x86_64-apple-darwin": {
+              "sha256": "dbe865a42509215b389b2071614a7f97ac99fbec6923d5c9d2a7784e8a7689ad",
+              "url": "https://github.com/recall-org/team/releases/download/v0.1.0/recall-team-v0.1.0-x86_64-apple-darwin.tar.gz"
+            },
+            "x86_64-pc-windows-msvc": {
+              "sha256": "8e9054dddf26ef54020de3a305dc246749bf11deef7050fd849adf6fa082df17",
+              "url": "https://github.com/recall-org/team/releases/download/v0.1.0/recall-team-v0.1.0-x86_64-pc-windows-msvc.zip"
+            },
+            "x86_64-unknown-linux-gnu": {
+              "sha256": "2a298a18447a2eda73eb4686f40be472c6642477f248ad21cbfb04f2929280ee",
+              "url": "https://github.com/recall-org/team/releases/download/v0.1.0/recall-team-v0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+            }
+          }
+        }
+      }
     }
   },
   "schema": 1
