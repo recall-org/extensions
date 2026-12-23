@@ -1,6 +1,6 @@
 # Recall Extensions
 
-This repository hosts the official extension catalog for [Recall](https://github.com/samzong/Recall) and the `recall-probe` binary.
+This repository hosts the official extension catalog for [Recall](https://github.com/recall-org/Recall) and the `recall-probe` binary.
 The catalog preserves published download URLs and SHA-256 digests from the original Recall repository.
 Business extensions live in separate repositories under `recall-org`.
 
@@ -15,7 +15,7 @@ recall probe
 
 The probe prints `Recall extension host probe OK`.
 Recall verifies archive digests during installation.
-See the [Recall extension guide](https://github.com/samzong/Recall/blob/main/docs/extensions.md) for the CLI protocol and installation options.
+See the [Recall extension guide](https://github.com/recall-org/Recall/blob/main/docs/extensions.md) for the CLI protocol and installation options.
 
 ## Official repositories
 
