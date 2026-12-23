@@ -584,6 +584,10 @@
           }
         }
       }
+    },
+    "team": {
+      "description": "Share project AI coding sessions and search team history with Recall Team",
+      "versions": {}
     }
   },
   "schema": 1
