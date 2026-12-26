@@ -15,6 +15,7 @@ import urllib.request
 
 
 SEMVER = r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(alpha|beta|rc)\.[1-9][0-9]*)?"
+CAPABILITY_NAME = r"[a-z][a-z0-9_]{0,63}"
 REQUIRED_TARGETS = (
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
@@ -60,6 +61,20 @@ def manifest_metadata(manifest, extension, version):
         if type(transport) is not int or not 0 < transport <= 0xFFFFFFFF:
             raise ValueError("invalid manifest transport_version")
         metadata["transport_version"] = transport
+    if "capabilities" in manifest:
+        capabilities = manifest["capabilities"]
+        if not isinstance(capabilities, dict):
+            raise ValueError("invalid manifest capabilities")
+        for capability, cap_version in capabilities.items():
+            if (
+                not isinstance(capability, str)
+                or not re.fullmatch(CAPABILITY_NAME, capability)
+                or type(cap_version) is not int
+                or not 0 < cap_version <= 0xFFFFFFFF
+            ):
+                raise ValueError("invalid manifest capabilities")
+        if capabilities:
+            metadata["capabilities"] = dict(capabilities)
     return metadata
 
 

@@ -84,11 +84,28 @@ class CatalogTests(unittest.TestCase):
         for field, value in (("name", "r2"), ("version", "0.1.3"), ("protocol", True),
                              ("protocol", 0), ("min_recall", "1.0"), ("min_recall", "1.0.0-rc.01"),
                              ("transport_version", True), ("transport_version", 0),
-                             ("transport_version", 0x100000000)):
+                             ("transport_version", 0x100000000),
+                             ("capabilities", None), ("capabilities", []),
+                             ("capabilities", {"": 1}), ("capabilities", {"Bad": 1}),
+                             ("capabilities", {"1abc": 1}), ("capabilities", {"a_b-c": 1}),
+                             ("capabilities", {"a" * 65: 1}),
+                             ("capabilities", {"session_trash": True}),
+                             ("capabilities", {"session_trash": 0}),
+                             ("capabilities", {"session_trash": -1}),
+                             ("capabilities", {"session_trash": 0x100000000})):
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 sync.manifest_metadata({**manifest, field: value}, "probe", "0.1.2")
         self.assertEqual(sync.manifest_metadata({**manifest, "transport_version": 0xFFFFFFFF}, "probe", "0.1.2")
                          ["transport_version"], 0xFFFFFFFF)
+        self.assertNotIn("capabilities", sync.manifest_metadata({**manifest, "capabilities": {}}, "probe", "0.1.2"))
+        self.assertEqual(
+            sync.manifest_metadata(
+                {**manifest, "capabilities": {"session_trash": 1, "future_slot": 0xFFFFFFFF}},
+                "probe",
+                "0.1.2",
+            )["capabilities"],
+            {"session_trash": 1, "future_slot": 0xFFFFFFFF},
+        )
 
     def test_catalog_preserves_description_and_is_idempotent(self):
         self.catalog["extensions"]["probe"]["versions"] = {}
@@ -124,9 +141,12 @@ class CatalogTests(unittest.TestCase):
         self.catalog["extensions"]["probe"]["versions"] = {}
         candidate = entry()
         sync.update_catalog(self.catalog, REGISTRY, "probe", "recall-probe-v0.1.2", candidate)
-        for field, value in (("protocol", 3), ("min_recall", "1.0.0"), ("transport_version", 1)):
+        for field, value in (("protocol", 3), ("min_recall", "1.0.0"), ("transport_version", 1),
+                             ("capabilities", {"session_trash": 1})):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 sync.update_catalog(self.catalog, REGISTRY, "probe", "recall-probe-v0.1.2", {**candidate, field: value})
+        with self.assertRaises(ValueError):
+            sync.validate_entry({**candidate, "capabilities": {}}, REGISTRY, "probe", "recall-probe-v0.1.2")
         for mutate in (lambda value: value["targets"].pop(sync.REQUIRED_TARGETS[0]),
                        lambda value: value["targets"].update({"riscv64-unknown-linux-gnu": {"url": "https://example.com/x", "sha256": "a" * 64}}),
                        lambda value: value["targets"][sync.REQUIRED_TARGETS[0]].update(url="https://example.com/bad"),
@@ -199,6 +219,48 @@ class CatalogTests(unittest.TestCase):
         with patch.dict(os.environ, {"GH_TOKEN": "test-only", "GITHUB_TOKEN": "test-only"}):
             result = sync.archive_manifest(archive_bytes([(member, body)]), "probe")
         self.assertEqual(result["name"], "probe")
+
+    def test_capabilities_round_trip_through_prepare_and_apply(self):
+        self.catalog["extensions"]["delete"]["versions"] = {}
+        manifest = {
+            "name": "delete",
+            "version": "0.2.0",
+            "protocol": 2,
+            "min_recall": "1.2.0",
+            "capabilities": {"session_trash": 1},
+        }
+        with patch.object(sync, "download", side_effect=lambda url: url.encode()), \
+             patch.object(sync, "archive_manifest", return_value=manifest):
+            prepared = sync.prepare_entry(REGISTRY, "delete", "v0.2.0")
+        self.assertEqual(prepared["capabilities"], {"session_trash": 1})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "registry.json").write_text(json.dumps(REGISTRY))
+            (root / "catalog.json").write_text(json.dumps(self.catalog))
+            (root / "entry.json").write_text(json.dumps(prepared, indent=2, sort_keys=True) + "\n")
+            first = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/catalog_sync.py"), "apply", "--extension", "delete",
+                 "--tag", "v0.2.0", "--entry", str(root / "entry.json")],
+                cwd=root, capture_output=True, text=True,
+            )
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            self.assertIn("Catalog updated", first.stdout)
+            updated = json.loads((root / "catalog.json").read_text())
+            self.assertEqual(
+                updated["extensions"]["delete"]["versions"]["0.2.0"]["capabilities"],
+                {"session_trash": 1},
+            )
+            self.assertNotIn(
+                "capabilities",
+                next(iter(updated["extensions"]["probe"]["versions"].values())),
+            )
+            second = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/catalog_sync.py"), "apply", "--extension", "delete",
+                 "--tag", "v0.2.0", "--entry", str(root / "entry.json")],
+                cwd=root, capture_output=True, text=True,
+            )
+            self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+            self.assertIn("Catalog entry is unchanged", second.stdout)
 
 
 if __name__ == "__main__":
